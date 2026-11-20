@@ -8,22 +8,22 @@ horizon: "1-Year"
 sources: [CA, TX, NY]
 n_targets_per_source: 10
 min_target_rows: 5000        # target states must have at least this many ACSIncome rows
-exclude_states: [PR]         # PRD open decision #1: 50 states + DC only
+exclude_states: [PR]         # PRD open decision #1: the 50 states (folktables has no DC)
 
 k_values: [32, 128, 512]
 n_draws: 5
 
 # source splits
-n_src_train: 8000
+n_src_train: 4000        # pilot: 8k context exceeds 6 GB GPU (see results/pilot_timing.json)
 n_src_val: 2000
-n_src_t5: 4000               # T5: shrunk source share (fixed, not tuned)
+n_src_t5: 2000               # T5: half the source share (fixed, not tuned)
 
 # target splits
 tgt_test: 2000
 tgt_filter: 1000
 tgt_pool_max: 3000
 tgt_pool_min: 1000
-tgt_oracle_max: 8000
+tgt_oracle_max: 4000        # equal to N_src so the TabPFN oracle fits in memory
 
 # pair filter (proposal §7.5)
 delta: 0.01
@@ -43,6 +43,8 @@ g5_extra_rounds: 50
 # TabPFN: default settings, pinned version (see requirements.lock / README)
 tabpfn:
   random_state: 0
+  n_estimators: 4            # TabPFN v2 release default; fixed, not tuned
+  fit_mode: fit_with_cache   # KV-cache the context once; identical model, less compute
 
 # statistics
 n_bootstrap: 10000
