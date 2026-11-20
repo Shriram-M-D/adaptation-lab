@@ -48,7 +48,7 @@ def main(argv):
         from analysis.export_demo_cache import main as export
         tables(); figs(); export()
     elif cmd == "app":
-        return subprocess.call([sys.executable, "-m", "streamlit", "run", "app/app.py"])
+        return subprocess.call([sys.executable, "-m", "streamlit", "run", "app/Story.py"])
     elif cmd == "all":
         for step in (["data"], ["sanity"], ["grid"], ["analyze"]):
             rc = main(step)
