@@ -12,7 +12,7 @@ from src import arms_lgb as G
 from src import arms_tabpfn as T
 from src.config import RESULTS_DIR, load_config
 from src.data import state_sizes
-from src.grid import SourceBundle, run_k_cell, target_data
+from src.grid import NEG_CONTROL, SourceBundle, run_k_cell, target_data
 from src.metrics import auroc
 from src.pairs import draw_targets
 from src.prior import em_prior_correction
@@ -46,10 +46,10 @@ def test_S2_negative_control(bundles):
     """Pseudo-target = held-out source rows: no gap, and no transfer effect in any arm."""
     s = CFG["sources"][0]
     b = bundles[s]
-    X, y, _, ts = target_data(b, "NC", CFG)
+    X, y, _, ts = target_data(b, NEG_CONTROL, CFG)
     gap = auroc(b.yv, G.arm_G1(b.g1, b.Xv)) - auroc(y[ts.test], G.arm_G1(b.g1, X[ts.test]))
     assert abs(gap) < 0.02, f"NC gap {gap:.4f}"
-    rows = pd.DataFrame(run_k_cell(b, "NC", 128, 0, CFG))
+    rows = pd.DataFrame(run_k_cell(b, NEG_CONTROL, 128, 0, CFG))
     a = rows[rows.metric == "auroc"].set_index("arm").value
     a_src_g = auroc(y[ts.test], G.arm_G1(b.g1, X[ts.test]))
     a_src_t = auroc(y[ts.test], T.predict(b.Xs, b.ys, X[ts.test], CFG))
@@ -115,7 +115,7 @@ def report(path=RESULTS_DIR / "sanity_report.json"):
         out["S3_src_val_auroc"][s] = {"G1": auroc(b.yv, G.arm_G1(b.g1, b.Xv))}
     b = bundles[CFG["sources"][0]]
     out["S3_src_val_auroc"][b.state]["T1"] = auroc(b.yv, T.predict(b.Xs, b.ys, b.Xv, CFG))
-    X, y, _, ts = target_data(b, "NC", CFG)
+    X, y, _, ts = target_data(b, NEG_CONTROL, CFG)
     out["S2_negative_control"]["gap_G1"] = (auroc(b.yv, G.arm_G1(b.g1, b.Xv))
                                             - auroc(y[ts.test], G.arm_G1(b.g1, X[ts.test])))
     path.write_text(json.dumps(out, indent=2))

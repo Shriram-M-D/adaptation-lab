@@ -5,7 +5,7 @@ __pycache__/
 data/raw/
 data/cache/
 results/shards/
-results/results.parquet
-results/grid_state.json
+results/preds/
+results/grid_stdout.log
 .ipynb_checkpoints/
 *.log

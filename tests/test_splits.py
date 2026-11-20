@@ -44,3 +44,10 @@ def test_draw_k_stratified(k, pos_rate):
         assert len(idx) == k and len(np.unique(idx)) == k
         assert set(np.unique(y[idx])) == {0, 1}
         assert y[idx].sum() >= 2 and (1 - y[idx]).sum() >= 2
+
+
+def test_negative_control_label_is_not_a_state():
+    """Regression: the control was once labelled "NC", which is North Carolina."""
+    from src.data import ALL_STATES
+    from src.grid import NEG_CONTROL
+    assert NEG_CONTROL not in ALL_STATES
