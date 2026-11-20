@@ -60,3 +60,18 @@ def test_guided_tour_steps(monkeypatch):
     at.sidebar.button[1].click().run()  # Next ▶
     assert not at.exception
     assert at.session_state["tour_step"] == 1
+
+
+def test_surprise_me_changes_pair(monkeypatch):
+    """Regression: 'Surprise me' set widget state after the widgets existed and crashed with
+    StreamlitWidgetAlreadyInstantiatedError. It now uses an on_click callback."""
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.chdir(ROOT)
+    at = AppTest.from_file(str(APP / "pages/1_Playground.py"), default_timeout=60).run()
+    before = (at.session_state["pg_source"], at.session_state["pg_target"])
+    for _ in range(3):
+        at.button(key="surprise").click().run()
+        assert not at.exception, [e.value for e in at.exception]
+    after = (at.session_state["pg_source"], at.session_state["pg_target"])
+    assert after != before

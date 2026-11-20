@@ -34,10 +34,18 @@ ks = sorted(int(k) for k in c["summary"][c["summary"].k > 0].k.unique())
 k = top[2].select_slider("Target labels k", options=ks, key="k")
 show_spread = top[3].toggle("Show 5-draw spread", value=True)
 b = st.columns([1, 1, 4])
-if b[0].button("🎲 Surprise me"):
-    r = kp.sample(1, random_state=int(time.time()) % 10_000).iloc[0]
-    st.session_state.update(pg_source=r.source, pg_target=r.target)
-    st.rerun()
+
+
+def _surprise():
+    """Runs as an on_click callback, i.e. before the widgets are re-created, which is the only
+    point where Streamlit allows changing a widget's session-state value."""
+    cur = (st.session_state.pg_source, st.session_state.pg_target)
+    others = kp[[(s, t) != cur for s, t in zip(kp.source, kp.target)]]
+    r = others.sample(1, random_state=int(time.time() * 1000) % 100_000).iloc[0]
+    st.session_state.pg_source, st.session_state.pg_target = r.source, r.target
+
+
+b[0].button("🎲 Surprise me", on_click=_surprise, key="surprise")
 live = b[1].button("▶ Run it live", help="Recompute this pair now with a fresh k-draw.")
 
 
