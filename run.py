@@ -6,6 +6,7 @@
     python run.py sanity    # S1-S6 gate (writes results/sanity_passed.json)
     python run.py grid      # main experiment grid (resumable)
     python run.py analyze   # stats, tables, figures, demo cache
+    python run.py stretch   # exploratory: full-source / categorical LightGBM, H4 sensitivity
     python run.py app       # launch the Streamlit demo
     python run.py all       # data -> sanity -> grid -> analyze
 """
@@ -47,6 +48,10 @@ def main(argv):
         from analysis.make_figs import main as figs
         from analysis.export_demo_cache import main as export
         tables(); figs(); export()
+    elif cmd == "stretch":
+        from src.stretch import run_stretch
+        from analysis.stretch_analysis import main as stretch_tables
+        run_stretch(); stretch_tables()
     elif cmd == "app":
         return subprocess.call([sys.executable, "-m", "streamlit", "run", "app/Story.py"])
     elif cmd == "all":

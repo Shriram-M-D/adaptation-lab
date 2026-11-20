@@ -13,6 +13,18 @@ data than boosted trees (LightGBM), or just better at small datasets?
 | Report | [`REPORT.md`](REPORT.md) |
 | Demo script | [`DEMO.md`](DEMO.md) |
 
+## Key results (14 target states, pre-registered)
+
+| | Finding |
+|---|---|
+| TabPFN, naive pooling | Small but consistent positive transfer: TB **+0.0004** AUROC at k=32 (14/14 states), **+0.0029** at k=512 |
+| TabPFN, domain flag | No reliable gain over naive pooling |
+| LightGBM, weighting / flag / continued boosting | **Below source-only** at k ≤ 128 (TB −0.012 to −0.043); ≈ 0 at k=512 |
+| Zero-label prior correction | Usually *raised* log-loss; no link to class-balance shift (Y\|X shift dominates) |
+| Exploratory | LightGBM on all source rows beats every k-shot strategy in nearly every state |
+
+All four pre-registered predictions were rejected; see [`REPORT.md`](REPORT.md).
+
 ## Quick start: the demo (no GPU, no internet)
 
 The results cache (`results/demo_cache/`, ~a few MB) is committed, so the app runs straight away:
@@ -36,14 +48,15 @@ python run.py tune       # freeze LightGBM params on CA src_val (already frozen 
 python run.py sanity     # S1-S6 + unit tests; writes the stamp the grid requires
 python run.py grid       # main grid, resumable (results/shards/ -> results/results.parquet)
 python run.py analyze    # tables, figures, demo cache
+python run.py stretch    # exploratory analyses (optional)
 ```
 
 `python run.py all` chains data → sanity → grid → analyze. A `Makefile` mirrors the same targets.
-Every result row carries the hash of `config.yaml`; the grid refuses to start unless the sanity
+Every result row carries the hash of `config.yaml` (`10c91be58dd2` for the reported results); the grid refuses to start unless the sanity
 gate passed for that exact hash.
 
 **Compute.** Measured on an RTX 3050 6 GB laptop GPU: ~10.6 s per 4.5k-row TabPFN pass, full
-grid ≈ 3–4 h. LightGBM arms take well under a second each. Split the grid across machines with
+grid ran in ≈ 3.5 h. LightGBM arms take well under a second each. Split the grid across machines with
 `python run.py grid CA` / `TX` / `NY` and copy the shards together.
 
 ## Repository layout
