@@ -33,8 +33,8 @@ min_pairs: 12
 # LightGBM: frozen on CA src_val in Phase 2 (see results/lgb_tuning.csv). Never tuned on target data.
 lgb_params:
   n_estimators: 300
-  learning_rate: 0.05
-  num_leaves: 31
+  learning_rate: 0.03
+  num_leaves: 15
   min_child_samples: 20
   verbose: -1
   n_jobs: 4
