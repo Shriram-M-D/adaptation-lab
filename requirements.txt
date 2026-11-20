@@ -1,0 +1,19 @@
+# Direct dependencies. Exact versions: requirements.lock.
+# GPU torch:  pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+torch>=2.6
+tabpfn==10.2.0          # uses the TabPFN v2 classifier weights (ungated); see src/arms_tabpfn.py
+folktables==0.0.12
+lightgbm==4.7.0
+scikit-learn
+scipy
+numpy
+pandas
+pyarrow
+pyyaml
+matplotlib
+plotly
+streamlit==1.67.0
+pytest
+nbformat
+nbconvert
+ipykernel

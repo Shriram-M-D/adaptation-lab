@@ -1,0 +1,49 @@
+# Single source of configuration. Its hash is stamped into every results row.
+# Anything that changes the science must change here (and be reported as a deviation after Day 3).
+
+seed: 20260927               # master seed (target-state draw, splits, k-draws)
+survey_year: "2018"
+horizon: "1-Year"
+
+sources: [CA, TX, NY]
+n_targets_per_source: 10
+min_target_rows: 5000        # target states must have at least this many ACSIncome rows
+exclude_states: [PR]         # PRD open decision #1: 50 states + DC only
+
+k_values: [32, 128, 512]
+n_draws: 5
+
+# source splits
+n_src_train: 8000
+n_src_val: 2000
+n_src_t5: 4000               # T5: shrunk source share (fixed, not tuned)
+
+# target splits
+tgt_test: 2000
+tgt_filter: 1000
+tgt_pool_max: 3000
+tgt_pool_min: 1000
+tgt_oracle_max: 8000
+
+# pair filter (proposal §7.5)
+delta: 0.01
+delta_fallback: 0.005
+min_pairs: 12
+
+# LightGBM: frozen on CA src_val in Phase 2 (see results/lgb_tuning.csv). Never tuned on target data.
+lgb_params:
+  n_estimators: 300
+  learning_rate: 0.05
+  num_leaves: 31
+  min_child_samples: 20
+  verbose: -1
+  n_jobs: 4
+g5_extra_rounds: 50
+
+# TabPFN: default settings, pinned version (see requirements.lock / README)
+tabpfn:
+  random_state: 0
+
+# statistics
+n_bootstrap: 10000
+alpha: 0.05
