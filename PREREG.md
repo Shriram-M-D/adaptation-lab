@@ -84,5 +84,11 @@ proposal's related-work table (as of 2026-09-27: Loza 2607.26000, Brima 2605.265
 2607.04809, DistPFN 2605.04363, Purucker 2606.30410). **Re-run the proposal §17 queries before any
 external submission.**
 
-## Deviations
-*(none yet — record any change after this date here, with reason)*
+## Deviations and post-freeze notes
+- **No change to hypotheses, estimands, filter, arms, sizes or tests after freezing.**
+- *Bug fix (not a design change):* the negative-control pseudo-target was labelled `NC`, which is
+  also North Carolina's state code; TX→North Carolina had silently run the control. The label was
+  renamed to `NEGCTRL` (split seeds unchanged), a guard and regression test were added, the sanity
+  gate re-passed and the three affected stage-A cells were re-run before any stage-B cell existed.
+- *Exploratory, added after the grid (Phase 6, clearly labelled, not used for any verdict):*
+  full-source LightGBM, native-categorical LightGBM, and H4 sensitivity (kept pairs; per pair).
