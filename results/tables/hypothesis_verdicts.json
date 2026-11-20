@@ -1,0 +1,145 @@
+{
+  "config_hash": "10c91be58dd2",
+  "n_target_states": 14,
+  "H1": {
+    "statement": "Naive TabPFN pooling (T3) gives median TB <= 0 at k <= 128",
+    "per_k": {
+      "32": {
+        "median_TB": 0.00044706959446039196,
+        "ci": [
+          0.00027192173305379264,
+          0.0006896703296703777
+        ],
+        "signs": "TB>0 in 14 of 14",
+        "rejected": true
+      },
+      "128": {
+        "median_TB": 0.0009420499041899455,
+        "ci": [
+          0.0006227383054497881,
+          0.0015233460310537517
+        ],
+        "signs": "TB>0 in 13 of 14",
+        "rejected": true
+      }
+    },
+    "verdict": "rejected"
+  },
+  "H2": {
+    "statement": "Adding a domain-indicator column to the TabPFN context (T4) increases TB over T3",
+    "per_k": {
+      "32": {
+        "median_diff": -0.001301054030349691,
+        "p": 0.090576171875,
+        "p_holm": 0.18115234375,
+        "supported": false
+      },
+      "128": {
+        "median_diff": 0.0004166453624147026,
+        "p": 0.9031982421875,
+        "p_holm": 0.9031982421875,
+        "supported": false
+      },
+      "512": {
+        "median_diff": 0.0016940856489228717,
+        "p": 0.020263671875,
+        "p_holm": 0.060791015625,
+        "supported": false
+      }
+    },
+    "verdict": "rejected"
+  },
+  "H3": {
+    "statement": "LightGBM + balanced weights (G3) achieves TB > 0 at k >= 128 and beats T3",
+    "per_k": {
+      "128": {
+        "median_TB_G3": -0.011589791393093296,
+        "ci": [
+          -0.016529743093347538,
+          -0.009288660704735663
+        ],
+        "signs": "TB>0 in 1 of 14",
+        "median_diff_vs_T3": -0.01238664965712133,
+        "p": 0.0001220703125,
+        "p_holm": 0.000244140625,
+        "supported": false
+      },
+      "512": {
+        "median_TB_G3": -0.0016600756094602709,
+        "ci": [
+          -0.005234940443547553,
+          0.0024258663327086927
+        ],
+        "signs": "TB>0 in 5 of 14",
+        "median_diff_vs_T3": -0.0045500146032618205,
+        "p": 0.013427734375,
+        "p_holm": 0.013427734375,
+        "supported": false
+      }
+    },
+    "verdict": "rejected"
+  },
+  "H4": {
+    "statement": "At k=0, EM prior correction's log-loss reduction correlates positively with |delta pi|, leaving AUROC unchanged",
+    "per_family": {
+      "lgb": {
+        "rho_logloss": 0.08852258852258853,
+        "ci_logloss": [
+          -0.34639043182494833,
+          0.4960215212970874
+        ],
+        "rho_brier": 0.09340659340659341,
+        "ci_brier": [
+          -0.34826258963885975,
+          0.49464335021792905
+        ],
+        "median_logloss_reduction": -0.006088553238904282,
+        "share_pairs_improved": 0.3333333333333333,
+        "max_auroc_change": 0.0,
+        "n_target_states": 27,
+        "supported": false
+      },
+      "tabpfn": {
+        "rho_logloss": 0.18986568986568983,
+        "ci_logloss": [
+          -0.2385916419629677,
+          0.5637274449657164
+        ],
+        "rho_brier": 0.19474969474969472,
+        "ci_brier": [
+          -0.23419384330572227,
+          0.5707407471662652
+        ],
+        "median_logloss_reduction": -0.0013707917837020578,
+        "share_pairs_improved": 0.4,
+        "max_auroc_change": 0.0,
+        "n_target_states": 27,
+        "supported": false
+      }
+    },
+    "verdict": "rejected"
+  },
+  "D1": {
+    "32": {
+      "median_T2_minus_G2": 0.04013524335403218,
+      "T2_better_in": "13 of 14"
+    },
+    "128": {
+      "median_T2_minus_G2": 0.02871817293202139,
+      "T2_better_in": "14 of 14"
+    },
+    "512": {
+      "median_T2_minus_G2": 0.016699341357189867,
+      "T2_better_in": "14 of 14"
+    }
+  },
+  "pair_filter": {
+    "n_drawn": 30,
+    "n_kept": 15,
+    "delta_used": 0.01
+  },
+  "negative_control": {
+    "max_abs_TB": 0.051648691365304034,
+    "median_TB": -0.0026437819378932748
+  }
+}
