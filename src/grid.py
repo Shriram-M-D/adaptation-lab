@@ -20,7 +20,7 @@ import pandas as pd
 from . import arms_lgb as G
 from . import arms_tabpfn as T
 from .config import RESULTS_DIR, config_hash, load_config
-from .data import load_state, state_sizes
+from .data import ALL_STATES, load_state, state_sizes
 from .metrics import all_metrics, auroc
 from .pairs import apply_gap_filter, draw_targets
 from .prior import em_prior_correction
@@ -29,6 +29,8 @@ from .splits import split_source, split_target, stable_seed
 SHARDS = RESULTS_DIR / "shards"
 PREDS = RESULTS_DIR / "preds"
 N_PRED_SAMPLE = 300
+# Label for the negative-control pseudo-target. Must not be a state code ("NC" is North Carolina).
+NEG_CONTROL = "NEGCTRL"
 
 
 # ---------------------------------------------------------------- data access
@@ -56,8 +58,8 @@ class SourceBundle:
 
 
 def target_data(source: SourceBundle, target: str, cfg: dict):
-    """Return (X, y, row_id, TargetSplit). Target 'NC' = held-out source rows (negative control)."""
-    if target == "NC":
+    """Return (X, y, row_id, TargetSplit). Target NEG_CONTROL = held-out source rows (negative control)."""
+    if target == NEG_CONTROL:
         h = source.split.heldout
         X, y, rid = source.X[h], source.y[h], source.rid[h]
         return X, y, rid, split_target(len(y), cfg, f"NC-{source.state}")
@@ -77,7 +79,7 @@ def _rows(base: dict, arm: str, split: str, metrics: dict, seconds: float | None
 
 def run_k0_cell(src: SourceBundle, target: str, cfg: dict) -> list[dict]:
     X, y, _, ts = target_data(src, target, cfg)
-    base = {"source": src.state, "target": target, "is_nc": target == "NC", "k": 0, "draw": -1}
+    base = {"source": src.state, "target": target, "is_nc": target == NEG_CONTROL, "k": 0, "draw": -1}
     rows: list[dict] = []
     preds = {}
 
@@ -136,7 +138,7 @@ def run_k_cell(src: SourceBundle, target: str, k: int, draw: int, cfg: dict) -> 
     kidx = draw_k(ts.pool, y, k, k_seed(cfg, src.state, target, k, draw))
     Xk, yk = X[kidx], y[kidx]
     Xt, yt = X[ts.test], y[ts.test]
-    base = {"source": src.state, "target": target, "is_nc": target == "NC", "k": k, "draw": draw}
+    base = {"source": src.state, "target": target, "is_nc": target == NEG_CONTROL, "k": k, "draw": draw}
     arms = {
         "T2": lambda: T.predict(Xk, yk, Xt, cfg),
         "T3": lambda: T.predict(np.vstack([src.Xs, Xk]), np.concatenate([src.ys, yk]), Xt, cfg),
@@ -212,6 +214,7 @@ def compute_gaps(df: pd.DataFrame) -> pd.DataFrame:
 def run_grid(only: list[str] | None = None, cfg: dict | None = None):
     """only: optional list of source states to run (lets teammates/machines split the grid)."""
     cfg = cfg or load_config()
+    assert NEG_CONTROL not in ALL_STATES, "negative-control label collides with a state code"
     chash = config_hash(cfg)
     stamp = RESULTS_DIR / "sanity_passed.json"
     if not stamp.exists() or json.loads(stamp.read_text())["config_hash"] != chash:
@@ -231,7 +234,7 @@ def run_grid(only: list[str] | None = None, cfg: dict | None = None):
 
     # Stage A
     for s in sources:
-        for t in [*pairs[pairs.source == s].target, "NC"]:
+        for t in [*pairs[pairs.source == s].target, NEG_CONTROL]:
             _run_cell(f"{s}_{t}_k0", lambda s=s, t=t: run_k0_cell(bundles[s], t, cfg), chash, log)
 
     df = merge_shards()
@@ -246,7 +249,7 @@ def run_grid(only: list[str] | None = None, cfg: dict | None = None):
     kept = filt[filt.kept & filt.source.isin(sources)]
 
     # Stage B (NC pseudo-pairs always run)
-    cells = [(r.source, r.target) for r in kept.itertuples()] + [(s, "NC") for s in sources]
+    cells = [(r.source, r.target) for r in kept.itertuples()] + [(s, NEG_CONTROL) for s in sources]
     total = len(cells) * len(cfg["k_values"]) * cfg["n_draws"]
     done = 0
     for s, t in cells:
